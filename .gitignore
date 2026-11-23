@@ -1,0 +1,5 @@
+.env
+budget.db
+.venv/
+__pycache__/
+process_notes
