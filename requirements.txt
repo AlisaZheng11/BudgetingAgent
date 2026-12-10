@@ -2,3 +2,6 @@ plaid-python==47.0.0
 python-dotenv
 mcp>=1.30,<2
 rapidfuzz>=3.14
+google-genai>=3.9
+fastapi>=0.115
+uvicorn[standard]>=0.30

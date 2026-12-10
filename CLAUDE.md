@@ -20,7 +20,7 @@ clean and interview-ready.
 - `mcp_server/budget_server.py` MCP server (stdio). Read-only tools have `readOnlyHint=True`; the agent loop must require approval for all others. `run_query` uses a read-only connection plus an SQLite authorizer that hides `items` (access tokens).
 - `link_sandbox.py` connects a Plaid Sandbox bank (`--demo`, `--add-demo`).
 
-## Class final project (due 2026-12-09 11:59pm ET)
+## Class final project (demo video due 2026-12-10 6:10pm ET; code, DESIGN.md, deploy until 2026-12-13)
 Requirements are in `final project ideas.docx` (not committed). Concepts: own MCP server, human-in-the-loop, Text2SQL, named entity matching, offline eval. No real financial data in the repo or the deployment.
 
 ## Conventions

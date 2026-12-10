@@ -37,7 +37,7 @@ ITEM_OF = {CARD: "demo-northstar", CHECKING: "demo-hudson"}
 
 DEMO_BUDGETS = {
     "Groceries": 300, "Eating out": 200, "Takeout": 100, "Entertainment": 60,
-    "Transport": 60, "Shopping": 120, "Health": 50,
+    "Transport": 60, "Shopping": 120, "Health": 50, "Rent": 1750,
 }
 
 # (raw description, Plaid merchant_name or None, Plaid primary, Plaid detailed, low, high)
@@ -106,7 +106,7 @@ def build() -> tuple[Ledger, dict]:
         if dom in (1, 15):
             led.add(day, CHECKING, -1650.00, "UNIVERSITY STIPEND PPD ID 8812", "INCOME", "INCOME_WAGES")
         if dom == 1:  # rent goes to the roommate by Zelle; a remembered rule files it as Rent
-            led.add(day, CHECKING, 1150.00, f"Zelle payment to Maya R Conf# {led.rng.randint(10**7, 10**8)}",
+            led.add(day, CHECKING, 1750.00, f"Zelle payment to Maya R Conf# {led.rng.randint(10**7, 10**8)}",
                     "TRANSFER_OUT", "TRANSFER_OUT_ACCOUNT_TRANSFER")
         if dom == 3:
             led.add(day, CARD, 11.99, "SPOTIFY USA", "ENTERTAINMENT", "ENTERTAINMENT_MUSIC_AND_AUDIO", "Spotify")
@@ -177,8 +177,9 @@ def build() -> tuple[Ledger, dict]:
     return led, scenes
 
 
-def main() -> None:
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "demo.db"
+def build_db(path: Path) -> int:
+    """Write the demo database to `path` (replacing it). Returns the number of transactions."""
+    path = Path(path)
     path.unlink(missing_ok=True)
     conn = db.connect(path)
 
@@ -203,7 +204,14 @@ def main() -> None:
     for t in led.rows:
         ingest.upsert_transaction(conn, ITEM_OF[t["account_id"]], t)
     conn.commit()
-    print(f"Wrote {len(led.rows)} transactions to {path} (today pinned to {DEMO_TODAY})")
+    conn.close()
+    return len(led.rows)
+
+
+def main() -> None:
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "demo.db"
+    n = build_db(path)
+    print(f"Wrote {n} transactions to {path} (today pinned to {DEMO_TODAY})")
 
 
 if __name__ == "__main__":

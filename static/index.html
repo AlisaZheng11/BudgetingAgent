@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoneyUp</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e2dc;
+    --accent: #2f6f5e; --accent-ink: #ffffff; --user: #e9f1ee; --warn: #b7791f; --over: #b23b3b;
+    --ok: #2f6f5e; --track: #ecebe6; --code: #f3f2ee;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
+    --grid: #ecebe6; --axis: #8a8984;
+    --money-bg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22%232f6f5e%22%20fill-opacity%3D%220.095%22%20font-family%3D%22Georgia%2Cserif%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%2224%22%20y%3D%2240%22%20font-size%3D%2228%22%20transform%3D%22rotate%28-12%2024%2040%29%22%3E%24%3C/text%3E%3Ctext%20x%3D%2294%22%20y%3D%2234%22%20font-size%3D%2220%22%20transform%3D%22rotate%2810%2094%2034%29%22%3E%24%3C/text%3E%3Ctext%20x%3D%2258%22%20y%3D%2292%22%20font-size%3D%2223%22%20transform%3D%22rotate%286%2058%2092%29%22%3E%24%3C/text%3E%3Ctext%20x%3D%22120%22%20y%3D%22108%22%20font-size%3D%2230%22%20transform%3D%22rotate%28-8%20120%20108%29%22%3E%24%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%22126%22%20font-size%3D%2218%22%20transform%3D%22rotate%2814%2018%20126%29%22%3E%24%3C/text%3E%3C/g%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161715; --panel: #1f201e; --ink: #ecebe6; --muted: #a3a29c; --line: #33342f;
+      --accent: #5fb39a; --accent-ink: #0f1a16; --user: #23302b; --warn: #e0a84a; --over: #e06c6c;
+      --ok: #5fb39a; --track: #2b2c28; --code: #262724;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+      --money-bg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22%235fb39a%22%20fill-opacity%3D%220.13%22%20font-family%3D%22Georgia%2Cserif%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%2224%22%20y%3D%2240%22%20font-size%3D%2228%22%20transform%3D%22rotate%28-12%2024%2040%29%22%3E%24%3C/text%3E%3Ctext%20x%3D%2294%22%20y%3D%2234%22%20font-size%3D%2220%22%20transform%3D%22rotate%2810%2094%2034%29%22%3E%24%3C/text%3E%3Ctext%20x%3D%2258%22%20y%3D%2292%22%20font-size%3D%2223%22%20transform%3D%22rotate%286%2058%2092%29%22%3E%24%3C/text%3E%3Ctext%20x%3D%22120%22%20y%3D%22108%22%20font-size%3D%2230%22%20transform%3D%22rotate%28-8%20120%20108%29%22%3E%24%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%22126%22%20font-size%3D%2218%22%20transform%3D%22rotate%2814%2018%20126%29%22%3E%24%3C/text%3E%3C/g%3E%3C/svg%3E");
+      --grid: #2b2c28; --axis: #8a8984;
+    }
+  }
+  * { box-sizing: border-box; }
+  /* --- dollar-sign cursors (fall back to normal cursors if images are unsupported) --- */
+  :root { --cur-dollar: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2028%2028%22%3E%3Ctext%20x%3D%2214%22%20y%3D%2222%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22700%22%20fill%3D%22%231f6f4f%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.5%22%20paint-order%3D%22stroke%22%3E%24%3C/text%3E%3C/svg%3E") 14 14, auto;
+          --cur-coin: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2230%22%20height%3D%2230%22%20viewBox%3D%220%200%2030%2030%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%2212.5%22%20fill%3D%22%23f2c14e%22%20stroke%3D%22%239a6b00%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%229.5%22%20fill%3D%22none%22%20stroke%3D%22%239a6b00%22%20stroke-width%3D%221%22%20opacity%3D%22.5%22/%3E%3Ctext%20x%3D%2215%22%20y%3D%2220.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2215%22%20font-weight%3D%22700%22%20fill%3D%22%236b4a00%22%3E%24%3C/text%3E%3C/svg%3E") 15 15, pointer; }
+  html, body { cursor: var(--cur-dollar); }
+  button, a, summary, label, select, [role="button"], #chips button, #chips2 button,
+  details.trace summary { cursor: var(--cur-coin) !important; }
+  button:disabled { cursor: not-allowed !important; }
+  input, textarea { cursor: text; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line);
+           background: var(--panel); }
+  header h1 { font-size: 17px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  header button { margin-left: auto; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+           border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  main { display: grid; grid-template-columns: 1fr 380px; gap: 16px; padding: 16px 20px;
+         max-width: 1200px; margin: 0 auto; height: calc(100vh - 58px); }
+  #chat { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line);
+          border-radius: 12px; min-height: 0; }
+  #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+         background: var(--money-bg) repeat; background-attachment: local; }
+  /* messages sit on solid backgrounds so the pattern never competes with the text */
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; }
+  .msg.user { align-self: flex-end; background: var(--user); }
+  .msg.agent { align-self: flex-start; border: 1px solid var(--line); background: var(--panel); }
+  .msg.agent p { margin: 0 0 6px; } .msg.agent p:last-child { margin: 0; }
+  .msg.agent ul { margin: 4px 0; padding-left: 20px; }
+  .msg.agent h4 { margin: 8px 0 4px; font-size: 14px; }
+  details.trace { align-self: flex-start; max-width: 85%; font-size: 13px; color: var(--muted);
+                  border-left: 2px solid var(--line); padding: 4px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+  details.trace summary { cursor: pointer; }
+  details.trace pre { white-space: pre-wrap; word-break: break-word; background: var(--code);
+                      padding: 8px; border-radius: 6px; margin: 6px 0; color: var(--ink); font-size: 12px; }
+  .card { align-self: flex-start; width: min(520px, 100%); border: 2px solid var(--warn); border-radius: 12px;
+          padding: 12px 14px; background: var(--panel); }
+  .card h3 { margin: 0 0 4px; font-size: 15px; }
+  .card .txn { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .card label { display: block; font-size: 13px; margin: 6px 0; }
+  .card input[type=number], .card select { font: inherit; padding: 4px 6px; border: 1px solid var(--line);
+          border-radius: 6px; background: var(--panel); color: var(--ink); width: 120px; }
+  .card .share { font-weight: 600; margin: 6px 0; }
+  .card .row { display: flex; gap: 8px; margin-top: 10px; }
+  .card.done { border-color: var(--line); opacity: .75; }
+  .badge { font-size: 12px; font-weight: 600; }
+  #composer { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  #composer input { flex: 1; font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+                    background: var(--bg); color: var(--ink); }
+  #chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+  #chips button { font-size: 13px; border-radius: 999px; }
+  aside { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-y: auto; }
+  aside h2 { font-size: 15px; margin: 0 0 2px; }
+  aside .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  #total { padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 14px; }
+  #total .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  #total .big { font-size: 24px; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  #total .of { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #total .track { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  #total .fill { height: 100%; border-radius: 4px; background: var(--muted); }
+  #total .note { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
+              text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .bar .pct { font-variant-numeric: tabular-nums; }
+  #unbudgeted { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  #unbudgeted div { display: flex; justify-content: space-between; }
+  .bar { margin-bottom: 12px; }
+  .bar .top { display: flex; justify-content: space-between; font-size: 13px; }
+  .bar .track { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar .fill { height: 100%; border-radius: 4px; transition: width .4s; }
+  .ok .fill { background: var(--ok); } .close .fill { background: var(--warn); } .over .fill { background: var(--over); }
+  .over .pct { color: var(--over); font-weight: 600; } .close .pct { color: var(--warn); font-weight: 600; }
+  .thinking { color: var(--muted); font-style: italic; }
+  /* --- consent + data source --- */
+  dialog#consent { border: 1px solid var(--line); border-radius: 14px; padding: 0; max-width: 560px; width: calc(100% - 32px);
+                   background: var(--panel); color: var(--ink); }
+  dialog#consent::backdrop { background: rgba(0,0,0,.45); }
+  dialog#consent .in { padding: 20px 22px; }
+  dialog#consent h2 { margin: 0 0 4px; font-size: 18px; }
+  dialog#consent h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 6px; }
+  dialog#consent ul { margin: 0; padding-left: 20px; } dialog#consent li { margin: 3px 0; }
+  dialog#consent .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+  .yes::marker { content: "✓  "; color: var(--ok); } .no::marker { content: "✕  "; color: var(--over); }
+  #banner { display: none; margin: 12px; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 8px; font-size: 14px; }
+  #source { font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+  #source.live { border-color: var(--accent); color: var(--accent); }
+  .hint { color: var(--muted); font-size: 12px; }
+  /* --- trend chart --- */
+  #trend { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; position: relative; }
+  #chips2 { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  #chips2 button { font-size: 12px; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
+  #chips2 button[aria-pressed="false"] { color: var(--muted); }
+  #chips2 button[aria-pressed="false"] .sw { background: transparent !important; }
+  .sw { width: 10px; height: 10px; border-radius: 50%; border: 2px solid; display: inline-block; }
+  #chart svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: none; }
+  #chart svg:focus { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .tick { fill: var(--muted); font-size: 10px; }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .series path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: opacity .15s, stroke-width .15s; }
+  .series circle { stroke: var(--panel); stroke-width: 2; transition: r .1s; }
+  .series.dim { opacity: .18; } .series.focus path { stroke-width: 3; }
+  #cross { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 3 3; }
+  #tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line);
+         border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+         min-width: 170px; z-index: 5; }
+  #tip .t { font-weight: 600; margin-bottom: 4px; } #tip .r { display: flex; align-items: center; gap: 6px; }
+  #tip .r span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; padding-left: 12px; }
+  #trend .note { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  #trend table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  #trend th, #trend td { text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--line); }
+  #trend th:first-child, #trend td:first-child { text-align: left; }
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; height: auto; padding: 12px 16px; }
+    #chat { height: 70vh; } .msg, details.trace { max-width: 100%; }
+  }
+</style>
+<script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>MoneyUp</h1>
+  <span id="source">Loading…</span>
+  <span class="sub" id="sub"></span>
+  <span style="margin-left:auto; display:flex; gap:8px; align-items:center">
+    <button id="connect" hidden title="Opens Plaid's own window. Sandbox only: no real bank accounts.">Connect a test bank</button>
+    <button id="sound" aria-pressed="true" title="Cash-register sound when you send a message">🔊</button>
+    <button id="perm" title="Review what the agent may do">Permissions</button>
+    <button id="reset" title="Start over with fresh demo data">Reset</button>
+  </span>
+</header>
+<dialog id="consent" aria-labelledby="consentTitle">
+  <div class="in">
+    <h2 id="consentTitle">Allow MoneyUp to access this data?</h2>
+    <div class="hint" id="consentData">You'll start with a fictional grad student's transactions. You can also connect a
+      Plaid <b>Sandbox</b> test bank. Real bank accounts can't be connected in this demo.</div>
+    <h3>The agent can</h3>
+    <ul>
+      <li class="yes">Read transactions, accounts and budgets to answer your questions</li>
+      <li class="yes">Propose changes (split a bill, set a category). Nothing is saved until you click Approve</li>
+    </ul>
+    <h3>The agent cannot</h3>
+    <ul>
+      <li class="no">Move money, pay anyone, or contact your bank. Bank access is read-only</li>
+      <li class="no">See bank login details or access tokens. They are blocked at the database level</li>
+    </ul>
+    <h3>Where the data goes</h3>
+    <ul>
+      <li>Your questions and the relevant transactions are sent to Google's Gemini model (Vertex AI) to produce answers</li>
+      <li>Your session's data is deleted when you click Reset or after 30 minutes of inactivity</li>
+    </ul>
+    <div class="row"><button id="deny">Not now</button><button class="primary" id="allow">Allow</button></div>
+  </div>
+</dialog>
+<main>
+  <section id="chat">
+    <div id="log">
+      <div class="msg agent"><p>Hi, I’m MoneyUp! I can answer questions about this student's spending, check budgets,
+      and help clean up shared bills and unclear transactions. Anything that changes data waits for your approval.</p></div>
+    </div>
+    <div id="banner">The agent has no access yet. <button id="banner-btn">Review permissions</button></div>
+    <div id="chips"></div>
+    <form id="composer">
+      <input id="input" placeholder="Ask about spending, budgets or reviews…" autocomplete="off">
+      <button class="primary" id="send">Send</button>
+    </form>
+  </section>
+  <aside>
+    <h2 id="month-title">Spending this month</h2>
+    <div class="sub" id="asof">Loading…</div>
+    <div id="total"></div>
+    <div class="bar-head"><span>Category</span><span>Spent / Budget</span></div>
+    <div id="bars"></div>
+    <div id="unbudgeted"></div>
+    <section id="trend">
+      <h2>Spending by month</h2>
+      <div class="sub" style="margin-bottom:0">Your share after splits. Hover or use arrow keys to compare months.</div>
+      <div id="chips2" role="group" aria-label="Categories to show"></div>
+      <div id="chart"></div>
+      <div id="tip" hidden></div>
+      <div class="note" id="partialNote"></div>
+      <details><summary class="note">Show as table</summary><div id="table"></div></details>
+    </section>
+  </aside>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const log = $("#log");
+let CATEGORIES = [];
+let busy = false;
+
+const EXAMPLES = [
+  "What needs my review?",
+  "How am I doing on my budgets this month?",
+  "How much did I spend at blue bottle in October?",
+  "Compare my takeout spending in September, October and November",
+];
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function money(n) { return (n < 0 ? "-$" : "$") + Math.abs(Number(n)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+// Tiny markdown: headings, bold, bullet lists, paragraphs. Escapes first.
+function md(text) {
+  const lines = esc(text).split("\n"); let html = "", list = false;
+  for (let line of lines) {
+    line = line.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");
+    if (/^\s*[-*] /.test(line)) { if (!list) { html += "<ul>"; list = true; } html += "<li>" + line.replace(/^\s*[-*] /, "") + "</li>"; continue; }
+    if (list) { html += "</ul>"; list = false; }
+    if (/^#{1,4} /.test(line)) html += "<h4>" + line.replace(/^#+ /, "") + "</h4>";
+    else if (line.trim() === "---") continue;
+    else if (line.trim()) html += "<p>" + line + "</p>";
+  }
+  return html + (list ? "</ul>" : "");
+}
+
+function add(el) { log.appendChild(el); log.scrollTop = log.scrollHeight; return el; }
+function div(cls, html) { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; return d; }
+
+function trace(summary, body) {
+  const d = document.createElement("details"); d.className = "trace";
+  d.innerHTML = `<summary>${summary}</summary>${body}`; return add(d);
+}
+
+const TOOL_LABEL = {
+  describe_data: "Read the data schema", run_query: "Ran SQL", find_merchant: "Matched a merchant name",
+  get_budget_status: "Checked budgets", get_review_queue: "Checked the review queue",
+  record_split: "Recorded a split", set_category: "Set a category",
+};
+
+function render(events) {
+  for (const e of events) {
+    if (e.type === "text") add(div("msg agent", md(e.text)));
+    else if (e.type === "error") add(div("msg agent", "<p>" + esc(e.text) + "</p>"));
+    else if (e.type === "thought") trace("Reasoning", `<pre>${esc(e.text)}</pre>`);
+    else if (e.type === "tool") {
+      const label = (TOOL_LABEL[e.name] || e.name) + (e.approval ? ` · <span class="badge">${e.approval}</span>` : "");
+      const args = e.name === "run_query" ? esc(e.args.sql) : esc(JSON.stringify(e.args, null, 1));
+      trace(`Tool: ${label}`, `<pre>${args}</pre><pre>${esc(JSON.stringify(e.result, null, 1)).slice(0, 3000)}</pre>`);
+    } else if (e.type === "approval") approvalCards(e.calls);
+  }
+}
+
+function approvalCards(calls) {
+  const decisions = {};
+  const cards = calls.map(c => {
+    const t = c.transaction;
+    const txn = t ? `${esc(t.date)} · ${esc(t.merchant)} · ${money(t.amount)} · ${esc(t.account_name || "")}` : esc(c.args.transaction_id || "");
+    let body = "", title = "";
+    if (c.name === "record_split") {
+      title = "Split a shared bill";
+      body = `<label>People splitting (including you)
+                <input type="number" min="1" step="1" name="people" value="${c.args.people ?? ""}"></label>
+              <label>…or your exact share ($) <input type="number" min="0" step="0.01" name="my_share" value="${c.args.my_share ?? ""}"></label>
+              <div class="share"></div>`;
+    } else if (c.name === "set_category") {
+      title = "Change a category";
+      const opts = CATEGORIES.map(x => `<option ${x === c.args.category ? "selected" : ""}>${esc(x)}</option>`).join("");
+      body = `<label>Category <select name="category">${opts}</select></label>
+              <label><input type="checkbox" name="remember_for_merchant" ${c.args.remember_for_merchant ? "checked" : ""}>
+                Remember for all transactions from ${esc(t ? t.merchant : "this merchant")}</label>`;
+    } else {
+      title = c.name; body = `<pre>${esc(JSON.stringify(c.args, null, 1))}</pre>`;
+    }
+    const card = add(div("card", `<h3>Approve? ${title}</h3><div class="txn">${txn}</div>${body}
+      <div class="row"><button class="primary" data-a="approve">Approve</button><button data-a="reject">Reject</button></div>`));
+    const share = card.querySelector(".share");
+    const updateShare = () => {
+      if (!share || !t) return;
+      const p = card.querySelector("[name=people]").value, m = card.querySelector("[name=my_share]").value;
+      share.textContent = m !== "" ? `Your share: ${money(m)}` : p ? `Your share: ${money(t.amount / p)} of ${money(t.amount)}` : "";
+    };
+    card.querySelectorAll("input").forEach(i => i.addEventListener("input", updateShare)); updateShare();
+    card.querySelectorAll("button").forEach(b => b.onclick = () => {
+      const action = b.dataset.a, args = {};
+      if (c.name === "record_split") {
+        const p = card.querySelector("[name=people]").value, m = card.querySelector("[name=my_share]").value;
+        if (m !== "") { args.my_share = Number(m); args.people = null; } else if (p) { args.people = Number(p); args.my_share = null; }
+      } else if (c.name === "set_category") {
+        args.category = card.querySelector("[name=category]").value;
+        args.remember_for_merchant = card.querySelector("[name=remember_for_merchant]").checked;
+      }
+      for (const k of Object.keys(args)) if (args[k] === null) delete args[k];
+      if (c.name === "record_split" && "my_share" in args) args.people = undefined;
+      decisions[c.id] = { action, args: JSON.parse(JSON.stringify(args)) };
+      card.classList.add("done"); card.querySelectorAll("button,input,select").forEach(x => x.disabled = true);
+      card.querySelector(".row").innerHTML = `<span class="badge">${action === "approve" ? "Approved" : "Rejected"}</span>`;
+      if (Object.keys(decisions).length === calls.length) post("/api/decide", { decisions });
+    });
+    return card;
+  });
+}
+
+async function post(url, body) {
+  busy = true; $("#send").disabled = true;
+  const wait = add(div("msg agent thinking", "<p>Thinking…</p>"));
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json(); wait.remove();
+    if (data.error === "consent_required") { showConsent(); render([{ type: "error", text: data.message }]); }
+    else render(data.events || [{ type: "error", text: data.error || "Error" }]);
+  } catch (err) { wait.remove(); render([{ type: "error", text: "Network error: " + err }]); }
+  busy = false; $("#send").disabled = false; refresh();
+}
+
+async function refresh() {
+  const s = await (await fetch("/api/state")).json();
+  CATEGORIES = s.categories;
+  STATE = s;
+  $("#source").textContent = s.source; $("#source").classList.toggle("live", !s.is_demo);
+  $("#sub").textContent = `model: ${s.model}`;
+  $("#asof").textContent = `As of ${s.today}${s.is_demo ? " (demo date)" : ""} · your share after splits`;
+  $("#connect").hidden = !s.plaid_available;
+  $("#reset").textContent = s.is_demo ? "Reset" : "Back to demo";
+  setConsentUI(s.consented);
+  if (!s.consented && !consentAsked) showConsent();
+  const bs = s.budget, [yy, mm] = bs.month.split("-").map(Number);
+  const monthName = new Date(yy, mm - 1, 1).toLocaleString("en-US", { month: "long" });
+  $("#month-title").textContent = `${monthName} spending`;
+  const totalPct = bs.total_budget ? Math.round(bs.total_spent / bs.total_budget * 100) : 0;
+  const extra = Object.entries(bs.no_budget_set);
+  const extraSum = extra.reduce((a, [, v]) => a + v, 0);
+  $("#total").innerHTML = `<div class="label">Total spent</div>
+    <div class="big">${money(bs.total_spent)}</div>
+    <div class="of">of ${money(bs.total_budget)} total budget · ${totalPct}%</div>
+    <div class="track"><div class="fill" style="width:${Math.min(100, totalPct)}%"></div></div>
+    ${extra.length ? `<div class="note">Includes ${money(extraSum)} in categories with no budget (listed below).</div>` : ""}`;
+  $("#unbudgeted").innerHTML = extra.length ? `<div style="margin-bottom:4px"><b>No budget set</b></div>` +
+    extra.map(([c, v]) => `<div><span>${esc(c)}</span><span>${money(v)}</span></div>`).join("") : "";
+  $("#bars").innerHTML = s.budget.budgets.map(b => `
+    <div class="bar ${b.status}"><div class="top"><span>${esc(b.category)}</span>
+      <span class="pct" title="Spent / Budget">${money(b.spent)} / ${money(b.budget)} · ${Math.round(b.percent_used)}%</span></div>
+      <div class="track"><div class="fill" style="width:${Math.min(100, b.percent_used)}%"></div></div></div>`).join("");
+}
+
+$("#composer").onsubmit = (ev) => {
+  ev.preventDefault(); const text = $("#input").value.trim(); if (!text || busy) return;
+  chaChing();
+  add(div("msg user", "<p>" + esc(text) + "</p>")); $("#input").value = ""; post("/api/chat", { message: text });
+};
+
+// ---------------- "Cha-ching" send sound (synthesized with Web Audio: no audio files) ----------------
+let audioCtx = null, soundOn = localStorage.getItem("sound") !== "off";
+function setSoundUI() {
+  $("#sound").textContent = soundOn ? "🔊" : "🔇";
+  $("#sound").setAttribute("aria-pressed", String(soundOn));
+  $("#sound").setAttribute("aria-label", soundOn ? "Sound on" : "Sound off");
+}
+$("#sound").onclick = () => { soundOn = !soundOn; localStorage.setItem("sound", soundOn ? "on" : "off"); setSoundUI(); };
+setSoundUI();
+
+function chaChing() {
+  // A game-style "you got paid" cling: three quick coin pings, each a little higher.
+  if (!soundOn) return;
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  const ctx = audioCtx, t0 = ctx.currentTime + 0.01;
+  const out = ctx.createGain(); out.gain.value = 0.3; out.connect(ctx.destination);
+
+  const coin = (at, base, vol) => {
+    // A struck coin: a bright fundamental plus inharmonic overtones that die away fast.
+    [[1, 1, 0.35], [2.76, 0.5, 0.22], [5.4, 0.25, 0.12]].forEach(([ratio, level, decay]) => {
+      const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = base * ratio;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol * level, at + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+      osc.connect(g).connect(out); osc.start(at); osc.stop(at + decay + 0.03);
+    });
+  };
+  coin(t0, 1760, 0.8);          // cling
+  coin(t0 + 0.07, 2093, 0.7);   // cling
+  coin(t0 + 0.14, 2637, 0.9);   // cling (highest and loudest)
+}
+
+$("#chips").innerHTML = EXAMPLES.map(x => `<button type="button">${esc(x)}</button>`).join("");
+$("#chips").querySelectorAll("button").forEach(b => b.onclick = () => { $("#input").value = b.textContent; $("#composer").requestSubmit(); });
+$("#reset").onclick = async () => { await fetch("/api/reset", { method: "POST" }); location.reload(); };
+// ---------------- Consent (enforced on the server too) ----------------
+let STATE = null, consentAsked = false;
+function showConsent() { consentAsked = true; const d = $("#consent"); if (!d.open) d.showModal(); }
+function setConsentUI(ok) {
+  $("#banner").style.display = ok ? "none" : "block";
+  $("#input").disabled = !ok; $("#send").disabled = !ok || busy;
+  $("#chips").querySelectorAll("button").forEach(b => b.disabled = !ok);
+}
+async function setConsent(allow) {
+  await fetch("/api/consent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ allow }) });
+  $("#consent").close(); refresh();
+}
+$("#allow").onclick = () => setConsent(true);
+$("#deny").onclick = () => setConsent(false);
+$("#consent").addEventListener("cancel", () => setConsent(false));   // Esc = Not now
+$("#perm").onclick = showConsent; $("#banner-btn").onclick = showConsent;
+
+// ---------------- Plaid Link: Plaid's own window handles bank login + consent ----------------
+$("#connect").onclick = async () => {
+  if (!STATE.consented) return showConsent();
+  if (typeof Plaid === "undefined") return render([{ type: "error", text: "Plaid Link could not load. Check your connection." }]);
+  const r = await fetch("/api/plaid/link_token", { method: "POST" }); const data = await r.json();
+  if (!r.ok) return render([{ type: "error", text: data.error || data.message }]);
+  add(div("msg agent", "<p><b>Plaid Sandbox:</b> pick any test bank (e.g. First Platypus Bank) and log in with " +
+    "username <code>user_good</code> and password <code>pass_good</code>. No real accounts are involved.</p>"));
+  Plaid.create({
+    token: data.link_token,
+    onSuccess: async (public_token, metadata) => {
+      const wait = add(div("msg agent thinking", "<p>Connected. Importing transactions from Plaid…</p>"));
+      const res = await fetch("/api/plaid/exchange", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ public_token, institution: metadata && metadata.institution ? metadata.institution.name : null }) });
+      const out = await res.json(); wait.remove();
+      if (!res.ok) return render([{ type: "error", text: out.error || "Import failed" }]);
+      log.querySelectorAll(".msg, details, .card").forEach(x => x.remove());   // new data, new conversation
+      add(div("msg agent", `<p>Now using <b>${esc(out.source)}</b>. Ask me anything about these transactions.</p>`));
+      selected = null; refresh();
+    },
+    onExit: (err) => { if (err) render([{ type: "error", text: "Plaid Link closed: " + (err.display_message || err.error_message || err.error_code) }]); },
+  }).open();
+};
+
+// ---------------- Trend chart: monthly spending per category ----------------
+const SVGNS = "http://www.w3.org/2000/svg";
+const MONTH = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DEFAULT_ON = ["Eating out", "Takeout", "Groceries"];
+let trend = null, selected = null, hoverIdx = null, focusCat = null;
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e); return e;
+}
+function colorOf(cat) { return `var(--s${trend.categories.indexOf(cat) + 1})`; } // color follows the category, never its rank
+function monthLabel(m, long) {
+  const [y, mm] = m.split("-"); const name = MONTH[Number(mm) - 1];
+  return m === trend.partial_month ? `${name}${long ? " " + y : ""} (to date)` : `${name}${long ? " " + y : ""}`;
+}
+function niceMax(v) { const step = Math.pow(10, Math.floor(Math.log10(v || 1))); for (const k of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (k * step >= v) return k * step; return v; }
+
+async function loadTrend() {
+  trend = await (await fetch("/api/monthly")).json();
+  if (!selected) selected = new Set(trend.categories.filter(c => DEFAULT_ON.includes(c)));
+  drawChips(); drawChart(); drawTable();
+  const p = trend.partial_month;
+  document.getElementById("partialNote").textContent = p
+    ? `Dashed segment: ${monthLabel(p, true)} only covers days through ${MONTH[Number(p.slice(5)) - 1]} ${Number(trend.today.slice(8))}, so it isn't comparable to full months yet.` : "";
+}
+
+function drawChips() {
+  const box = document.getElementById("chips2"); box.textContent = "";
+  for (const cat of trend.categories) {
+    const b = document.createElement("button"); b.type = "button";
+    b.setAttribute("aria-pressed", selected.has(cat));
+    const sw = document.createElement("span"); sw.className = "sw";
+    sw.style.borderColor = colorOf(cat); sw.style.background = colorOf(cat);
+    b.append(sw, document.createTextNode(cat));
+    b.onclick = () => {
+      if (selected.has(cat)) { if (selected.size > 1) selected.delete(cat); } else selected.add(cat);
+      drawChips(); drawChart(); drawTable();
+    };
+    b.onmouseenter = () => { focusCat = selected.has(cat) ? cat : null; applyFocus(); };
+    b.onmouseleave = () => { focusCat = null; applyFocus(); };
+    box.appendChild(b);
+  }
+}
+
+function drawChart() {
+  const box = document.getElementById("chart"); box.textContent = "";
+  const W = 340, H = 210, L = 44, R = 14, T = 12, B = 28;
+  const months = trend.months, shown = trend.series.filter(s => selected.has(s.category));
+  const max = niceMax(Math.max(1, ...shown.flatMap(s => s.values)));
+  const x = i => L + (months.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (months.length - 1));
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: 0,
+    "aria-label": `Monthly spending for ${shown.map(s => s.category).join(", ")}. Use left and right arrow keys to read each month.` }, box);
+
+  for (let k = 0; k <= 4; k++) {  // recessive grid + y ticks
+    const v = max * k / 4, yy = y(v);
+    el("line", { x1: L, x2: W - R, y1: yy, y2: yy, class: "gridline" }, svg);
+    el("text", { x: L - 6, y: yy + 3, "text-anchor": "end", class: "tick" }, svg).textContent = "$" + Math.round(v);
+  }
+  months.forEach((m, i) => {
+    el("text", { x: x(i), y: H - 8, "text-anchor": "middle", class: "tick" }, svg).textContent =
+      m === trend.partial_month ? MONTH[Number(m.slice(5)) - 1] + "*" : MONTH[Number(m.slice(5)) - 1];
+  });
+  const cross = el("line", { id: "cross", y1: T, y2: H - B, visibility: "hidden" }, svg);
+
+  const pi = months.indexOf(trend.partial_month);
+  for (const s of shown) {
+    const g = el("g", { class: "series", "data-cat": s.category }, svg);
+    const pts = s.values.map((v, i) => [x(i), y(v)]);
+    const solidEnd = pi > 0 ? pi : pts.length;           // complete months: solid
+    el("path", { d: "M" + pts.slice(0, solidEnd).map(p => p.join(",")).join("L"), stroke: colorOf(s.category) }, g);
+    if (pi > 0) el("path", { d: `M${pts[pi - 1]}L${pts[pi]}`, stroke: colorOf(s.category), "stroke-dasharray": "4 4" }, g);
+    pts.forEach((p, i) => el("circle", { cx: p[0], cy: p[1], r: 4, fill: colorOf(s.category), "data-i": i }, g));
+  }
+
+  // Hit layer: the whole plot. The crosshair snaps to the nearest month.
+  const hit = el("rect", { x: L - 10, y: 0, width: W - L - R + 20, height: H, fill: "transparent" }, svg);
+  const toIdx = (evt) => {
+    const r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) * W / r.width;
+    let best = 0; months.forEach((_, i) => { if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i; }); return best;
+  };
+  hit.addEventListener("pointermove", e => showMonth(toIdx(e)));
+  hit.addEventListener("pointerleave", () => showMonth(null));
+  svg.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    showMonth(hoverIdx === null ? 0 : Math.max(0, Math.min(months.length - 1, hoverIdx + (e.key === "ArrowRight" ? 1 : -1))));
+  });
+  svg.addEventListener("blur", () => showMonth(null));
+
+  function showMonth(i) {
+    hoverIdx = i; const tip = document.getElementById("tip");
+    svg.querySelectorAll(".series circle").forEach(c => c.setAttribute("r", Number(c.dataset.i) === i ? 6 : 4));
+    if (i === null) { cross.setAttribute("visibility", "hidden"); tip.hidden = true; return; }
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    tip.textContent = "";
+    const t = document.createElement("div"); t.className = "t"; t.textContent = monthLabel(months[i], true); tip.appendChild(t);
+    for (const s of [...shown].sort((a, b) => b.values[i] - a.values[i])) {   // one tooltip, every visible series
+      const r = document.createElement("div"); r.className = "r";
+      const sw = document.createElement("span"); sw.className = "sw"; sw.style.borderColor = sw.style.background = colorOf(s.category);
+      const name = document.createElement("span"); name.textContent = s.category;
+      const val = document.createElement("span"); val.textContent = money(s.values[i]);
+      r.append(sw, name, val); tip.appendChild(r);
+    }
+    tip.hidden = false;
+    const box = document.getElementById("chart").getBoundingClientRect(), host = document.getElementById("trend").getBoundingClientRect();
+    const px = box.left - host.left + x(i) * box.width / W;
+    tip.style.top = (box.top - host.top + 8) + "px";
+    tip.style.left = Math.min(Math.max(0, px + (i >= months.length / 2 ? -tip.offsetWidth - 12 : 12)), host.width - tip.offsetWidth) + "px";
+  }
+  applyFocus();
+}
+
+function applyFocus() {  // hovering a category chip highlights its line and dims the rest
+  document.querySelectorAll("#chart .series").forEach(g => {
+    g.classList.toggle("dim", !!focusCat && g.dataset.cat !== focusCat);
+    g.classList.toggle("focus", g.dataset.cat === focusCat);
+  });
+}
+
+function drawTable() {
+  const t = document.createElement("table"), head = t.insertRow();
+  const h0 = document.createElement("th"); h0.textContent = "Category"; head.appendChild(h0);
+  for (const m of trend.months) { const th = document.createElement("th"); th.textContent = monthLabel(m, false); head.appendChild(th); }
+  for (const s of trend.series.filter(s => selected.has(s.category))) {
+    const row = t.insertRow(); row.insertCell().textContent = s.category;
+    s.values.forEach(v => row.insertCell().textContent = money(v));
+  }
+  const box = document.getElementById("table"); box.textContent = ""; box.appendChild(t);
+}
+
+const _refresh = refresh;
+refresh = async function () { await _refresh(); await loadTrend(); };
+refresh();
+</script>
+</body>
+</html>

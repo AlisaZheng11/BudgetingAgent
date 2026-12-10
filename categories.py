@@ -11,6 +11,8 @@ Plaid's category list: https://plaid.com/documents/transactions-personal-finance
 
 # Money moving around, not spending. Never counted against a budget.
 NON_SPENDING = {"Income", "Reimbursement", "Transfers", "Investment"}
+# Fixed bills: paying the full amount is expected, so they are only flagged when over budget.
+FIXED_COSTS = {"Rent"}
 
 # Spending we can't place without asking you (e.g. a Zelle with no context).
 NEEDS_REVIEW = "Uncategorized"

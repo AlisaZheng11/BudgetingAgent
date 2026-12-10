@@ -10,7 +10,7 @@
 import sys
 
 import db
-from categories import NON_SPENDING
+from categories import FIXED_COSTS, NON_SPENDING
 
 
 def month_summary(conn, month: str) -> dict:
@@ -28,10 +28,16 @@ def month_summary(conn, month: str) -> dict:
     for category, limit in budgets.items():
         amount = spent.get(category, 0.0)
         pct = round(amount / limit * 100, 1) if limit else 0.0
+        if pct > 100:
+            status = "over"
+        elif pct >= 80 and category not in FIXED_COSTS:
+            status = "close"
+        else:
+            status = "ok"
         rows.append({
             "category": category, "spent": amount, "budget": limit,
             "remaining": round(limit - amount, 2), "percent_used": pct,
-            "status": "over" if pct > 100 else "close" if pct >= 80 else "ok",
+            "status": status,
         })
     rows.sort(key=lambda r: -r["percent_used"])
     invested = conn.execute(
@@ -44,6 +50,9 @@ def month_summary(conn, month: str) -> dict:
         "budgets": rows,
         "no_budget_set": {c: v for c, v in sorted(spent.items(), key=lambda kv: -kv[1]) if c not in budgets},
         "invested": invested,
+        # Every spending category counts toward the total, budgeted or not.
+        "total_spent": round(sum(spent.values()), 2),
+        "total_budget": round(sum(budgets.values()), 2),
     }
 
 
@@ -58,6 +67,7 @@ def status(conn, month: str) -> None:
         print("\n  No budget set:")
         for category, amount in summary["no_budget_set"].items():
             print(f"  {category:<15} ${amount:>8.2f}")
+    print(f"\n  Total spent: ${summary['total_spent']:.2f} (budgets add up to ${summary['total_budget']:.2f})")
     if summary["invested"]:
         print(f"\n  Invested this month (not counted as spending): ${summary['invested']:.2f}")
 

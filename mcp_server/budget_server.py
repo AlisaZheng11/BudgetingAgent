@@ -105,11 +105,17 @@ def run_query(sql: str) -> dict:
     except sqlite3.Error as e:  # includes "not authorized", read-only and timeout errors
         return {"error": f"{type(e).__name__}: {e}"}
     columns = [d[0] for d in cur.description]
-    return {
+    result = {
         "columns": columns,
         "rows": [list(r) for r in rows[:MAX_ROWS]],
         "truncated": len(rows) > MAX_ROWS,
     }
+    # Self-correction hint: empty results are the most common silent Text2SQL failure
+    # (a merchant/category spelled differently from the stored value). Say so explicitly.
+    if not rows or all(v is None for v in rows[0]) and len(rows) == 1:
+        result["note"] = ("No matching rows. Before answering $0 or 'none', check spellings: use "
+                          "find_merchant for merchant names and describe_data for exact category names.")
+    return result
 
 
 @mcp.tool(annotations=READ_ONLY)
