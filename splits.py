@@ -26,8 +26,8 @@ def find_candidates(conn) -> list:
     for category in categories:
         rows = conn.execute(
             """SELECT t.* FROM transactions t
-               WHERE t.category = ? AND t.amount > 0 AND t.date >= date('now', '-90 days')""",
-            (category,),
+               WHERE t.category = ? AND t.amount > 0 AND t.date >= date(?, '-90 days')""",
+            (category, db.today(conn).isoformat()),
         ).fetchall()
         if not rows:
             continue
@@ -72,7 +72,8 @@ def record(conn, txn_id: str, amount: float, answer: str) -> str:
 
 def describe(txn) -> str:
     # Plaid IDs from one account share a long common start, so the END is what's distinctive.
-    return f"{txn['date']}  {txn['merchant_name'] or txn['name']:<28} ${txn['amount']:>8.2f}  [{txn['transaction_id'][-8:]}]"
+    raw = txn["name"] if "name" in txn.keys() else txn["description"]
+    return f"{txn['date']}  {txn['merchant'] or raw:<28} ${txn['amount']:>8.2f}  [{txn['transaction_id'][-8:]}]"
 
 
 def review(conn) -> None:
@@ -120,10 +121,10 @@ def main() -> None:
         review(conn)
     elif args[0] == "list":
         rows = conn.execute(
-            "SELECT * FROM spending WHERE people IS NOT NULL ORDER BY date DESC"
+            "SELECT * FROM spending WHERE split_people IS NOT NULL ORDER BY date DESC"
         ).fetchall()
         for r in rows:
-            how = "custom" if r["people"] == 0 else f"{r['people']} ways"
+            how = "custom" if r["split_people"] == 0 else f"{r['split_people']} ways"
             print(f"{describe(r)}  ->  you: ${r['my_amount']:.2f} ({how})")
         if not rows:
             print("No splits recorded yet.")

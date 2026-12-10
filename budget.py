@@ -8,49 +8,65 @@
     python budget.py settings split_min_amount 50
 """
 import sys
-from datetime import date
 
 import db
 from categories import NON_SPENDING
 
 
-def status(conn, month: str) -> None:
+def month_summary(conn, month: str) -> dict:
+    """Spending vs. budget for one month (YYYY-MM), using your share after splits.
+    Shared by this CLI and the MCP server, so both always report the same numbers."""
     spent = dict(conn.execute(
-        f"""SELECT category, SUM(my_amount) FROM spending
+        f"""SELECT category, ROUND(SUM(my_amount), 2) FROM spending
             WHERE strftime('%Y-%m', date) = ? AND amount > 0
               AND category NOT IN ({','.join('?' * len(NON_SPENDING))})
             GROUP BY category""",
         (month, *NON_SPENDING),
     ).fetchall())
     budgets = dict(conn.execute("SELECT category, monthly_limit FROM budgets").fetchall())
-
-    print(f"Spending for {month} (your share, after splits)\n")
-    for category in sorted(budgets, key=lambda c: -spent.get(c, 0) / budgets[c]):
-        amount, limit = spent.get(category, 0.0), budgets[category]
-        pct = amount / limit * 100 if limit else 0
-        bar = "#" * min(20, round(pct / 5)) + "." * max(0, 20 - round(pct / 5))
-        flag = "  OVER" if pct > 100 else "  close" if pct >= 80 else ""
-        print(f"  {category:<15} [{bar}] ${amount:>8.2f} / ${limit:>7.2f}  {pct:5.0f}%{flag}")
-
-    unbudgeted = {c: v for c, v in spent.items() if c not in budgets}
-    if unbudgeted:
-        print("\n  No budget set:")
-        for category, amount in sorted(unbudgeted.items(), key=lambda kv: -kv[1]):
-            print(f"  {category:<15} ${amount:>8.2f}")
-
+    rows = []
+    for category, limit in budgets.items():
+        amount = spent.get(category, 0.0)
+        pct = round(amount / limit * 100, 1) if limit else 0.0
+        rows.append({
+            "category": category, "spent": amount, "budget": limit,
+            "remaining": round(limit - amount, 2), "percent_used": pct,
+            "status": "over" if pct > 100 else "close" if pct >= 80 else "ok",
+        })
+    rows.sort(key=lambda r: -r["percent_used"])
     invested = conn.execute(
-        "SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE category = 'Investment' AND strftime('%Y-%m', date) = ?",
+        "SELECT COALESCE(ROUND(SUM(amount), 2), 0) FROM transactions WHERE category = 'Investment' "
+        "AND strftime('%Y-%m', date) = ?",
         (month,),
     ).fetchone()[0]
-    if invested:
-        print(f"\n  Invested this month (not counted as spending): ${invested:.2f}")
+    return {
+        "month": month,
+        "budgets": rows,
+        "no_budget_set": {c: v for c, v in sorted(spent.items(), key=lambda kv: -kv[1]) if c not in budgets},
+        "invested": invested,
+    }
+
+
+def status(conn, month: str) -> None:
+    summary = month_summary(conn, month)
+    print(f"Spending for {month} (your share, after splits)\n")
+    for r in summary["budgets"]:
+        bar = "#" * min(20, round(r["percent_used"] / 5)) + "." * max(0, 20 - round(r["percent_used"] / 5))
+        flag = {"over": "  OVER", "close": "  close", "ok": ""}[r["status"]]
+        print(f"  {r['category']:<15} [{bar}] ${r['spent']:>8.2f} / ${r['budget']:>7.2f}  {r['percent_used']:5.0f}%{flag}")
+    if summary["no_budget_set"]:
+        print("\n  No budget set:")
+        for category, amount in summary["no_budget_set"].items():
+            print(f"  {category:<15} ${amount:>8.2f}")
+    if summary["invested"]:
+        print(f"\n  Invested this month (not counted as spending): ${summary['invested']:.2f}")
 
 
 def main() -> None:
     conn = db.connect()
     args = sys.argv[1:]
     if not args or args[0] == "status":
-        status(conn, args[1] if len(args) > 1 else date.today().strftime("%Y-%m"))
+        status(conn, args[1] if len(args) > 1 else db.today(conn).strftime("%Y-%m"))
     elif args[0] == "set" and len(args) == 3:
         conn.execute("INSERT OR REPLACE INTO budgets VALUES (?, ?)", (args[1], float(args[2])))
         conn.commit()

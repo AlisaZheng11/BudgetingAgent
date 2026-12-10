@@ -1,5 +1,10 @@
-"""Map Plaid's categories to your own. Edit the lists and maps below freely, then run
-`python sync.py` to re-apply them to every stored transaction.
+"""Map transactions to your own categories. Edit the lists and maps below freely, then run
+`python sync.py` (or regenerate the demo) to re-apply them to every stored transaction.
+
+Order of decisions (first match wins):
+  1. A rule you confirmed and asked to remember (category_rules table, see ingest.py)
+  2. Name-based rules below (P2P apps, delivery apps, brokerages)
+  3. Plaid's category codes (DETAILED_MAP, then PRIMARY_MAP)
 
 Plaid's category list: https://plaid.com/documents/transactions-personal-finance-category-taxonomy.csv
 """
@@ -7,7 +12,16 @@ Plaid's category list: https://plaid.com/documents/transactions-personal-finance
 # Money moving around, not spending. Never counted against a budget.
 NON_SPENDING = {"Income", "Reimbursement", "Transfers", "Investment"}
 
-# Name matching, checked before Plaid's categories (lowercase substrings of name/merchant).
+# Spending we can't place without asking you (e.g. a Zelle with no context).
+NEEDS_REVIEW = "Uncategorized"
+
+ALL_CATEGORIES = [
+    "Groceries", "Eating out", "Takeout", "Entertainment", "Transport", "Shopping",
+    "Personal care", "Health", "Bills", "Rent", "Travel", "Gifts", "Other", NEEDS_REVIEW,
+    *sorted(NON_SPENDING),
+]
+
+# Name matching (lowercase substrings of the description / merchant names).
 P2P_APPS = ("zelle", "venmo", "cash app", "paypal")
 DELIVERY_APPS = ("doordash", "uber eats", "ubereats", "grubhub", "seamless", "caviar", "postmates")
 INVESTMENT_APPS = (
@@ -15,7 +29,6 @@ INVESTMENT_APPS = (
     "wealthfront", "betterment", "acorns", "public.com", "interactive brokers",
 )
 
-# Checked next (most specific Plaid category).
 DETAILED_MAP = {
     "FOOD_AND_DRINK_GROCERIES": "Groceries",
     "FOOD_AND_DRINK_RESTAURANT": "Eating out",
@@ -25,6 +38,7 @@ DETAILED_MAP = {
     "TRANSFER_OUT_INVESTMENT_AND_RETIREMENT_FUNDS": "Investment",
     # Paying off your credit card from checking would double count every purchase.
     "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT": "Transfers",
+    "RENT_AND_UTILITIES_RENT": "Rent",
 }
 
 PRIMARY_MAP = {
@@ -51,8 +65,9 @@ def _matches(text: str, names: tuple) -> bool:
 
 
 def categorize(amount: float, name: str | None, primary: str | None, detailed: str | None,
-               merchant: str | None = None) -> str:
-    text = f"{name or ''} {merchant or ''}".lower()
+               plaid_merchant: str | None = None, merchant: str | None = None) -> str:
+    """Rule-based category. `merchant` is the clean name from merchants.normalize()."""
+    text = f"{name or ''} {plaid_merchant or ''} {merchant or ''}".lower()
 
     if amount < 0:  # money coming in
         # Friends paying you back. Your share is handled by splits instead, so these
@@ -68,6 +83,10 @@ def categorize(amount: float, name: str | None, primary: str | None, detailed: s
             return "Transfers"
         return "Income"
 
+    # Sending money to a person: could be rent, your share of a dinner, a gift...
+    # Only you know, so it waits for review (or a remembered rule).
+    if _matches(text, P2P_APPS):
+        return NEEDS_REVIEW
     # Plaid files delivery apps under restaurants; "uber eats" won't match plain Uber rides.
     if _matches(text, DELIVERY_APPS):
         return "Takeout"

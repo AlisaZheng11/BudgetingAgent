@@ -10,12 +10,18 @@ clean and interview-ready.
   sometimes without mentioning them in chat. Point out anything new or unaddressed.
 
 ## Layout
-- `db.py` SQLite schema, default budgets/settings. Reports read the `spending` view (`my_amount` = share after splits).
-- `categories.py` rules mapping Plaid categories to ours. `NON_SPENDING` never counts toward budgets.
-- `sync.py` Plaid `/transactions/sync` with a stored cursor, then re-applies categories.
-- `splits.py` flags unusually large dining/takeout charges and records the user's share.
-- `budget.py` budgets, settings, monthly status.
+- `db.py` SQLite schema, migrations, pinned `today()`. Reports read the `spending` view (`my_amount` = share after splits). `BUDGET_DB` picks the file (`budget.db` personal, `demo.db` demo).
+- `ingest.py` the ONLY way transactions get saved (Plaid sync and demo generator both use it).
+- `merchants.py` named entity matching: messy bank text -> clean merchant (alias, p2p, fuzzy, plaid, raw).
+- `categories.py` rules mapping to our categories. `NON_SPENDING` never counts toward budgets; P2P out -> `Uncategorized` for review.
+- `sync.py` Plaid `/transactions/sync` with a stored cursor.
+- `generate_demo.py` deterministic demo data -> `demo.db` (today pinned to 2026-12-09).
+- `splits.py` flags unusually large dining/takeout charges; `budget.py` budgets and `month_summary()`.
+- `mcp_server/budget_server.py` MCP server (stdio). Read-only tools have `readOnlyHint=True`; the agent loop must require approval for all others. `run_query` uses a read-only connection plus an SQLite authorizer that hides `items` (access tokens).
 - `link_sandbox.py` connects a Plaid Sandbox bank (`--demo`, `--add-demo`).
+
+## Class final project (due 2026-12-09 11:59pm ET)
+Requirements are in `final project ideas.docx` (not committed). Concepts: own MCP server, human-in-the-loop, Text2SQL, named entity matching, offline eval. No real financial data in the repo or the deployment.
 
 ## Conventions
 - Plaid amounts: positive = money out, negative = money in.

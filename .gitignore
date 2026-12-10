@@ -3,3 +3,7 @@ budget.db
 .venv/
 __pycache__/
 process_notes
+demo.db
+.DS_Store
+*.docx
+~$*
