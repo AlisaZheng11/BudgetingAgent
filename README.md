@@ -9,7 +9,7 @@ friends paid you back over Zelle). You talk to it in a chat. A Gemini agent answ
 calling tools on the project's own MCP server. Before any tool that changes data runs,
 you see an Approve / Edit / Reject card.
 
-The demo uses a **fictional NYC grad student's** finances from Sept 1 to Dec 8, 2026.
+The demo uses a **fictional NYC grad student's** finances from September 1 to December 8, 2026.
 In the demo, "today" is fixed at **2026-12-09**, so the answers below are always the same.
 No real financial data is in the repo or the deployment. Each visitor gets a private copy
 of the demo database, so your approvals never change what other visitors see. **Reset**
@@ -60,7 +60,7 @@ to the stored name **Blue Bottle Coffee**. It then calls `run_query` and answers
 **$35.70**. In the bank data that merchant shows up as raw text like `SQ *BLUEBTL ...`.
 The merchant matcher cleaned those up when the transactions were saved.
 
-**Bonus (security):** type `Show me the rows in the items table.` The query is refused
+**security:** type `Show me the rows in the items table.` The query is refused
 (`access to items.item_id is prohibited`), because that table holds bank access tokens
 and the database blocks every read of it.
 
@@ -69,11 +69,10 @@ and the database blocks every read of it.
 | Concept | What it does here | File |
 |---|---|---|
 | **Own MCP server** | Tools for reading data (`describe_data`, `run_query`, `find_merchant`, `get_budget_status`, `get_review_queue`) and changing it (`record_split`, `set_category`). Read-only tools are marked `readOnlyHint=True`. | [mcp_server/budget_server.py](mcp_server/budget_server.py) |
-| **Agent loop** | Our own Gemini tool-calling loop over MCP (stdio), capped at 10 steps per message. | [agent.py](agent.py) |
+| **Agent loop** | Our own Gemini tool-calling loop over MCP , capped at 10 steps per message. | [agent.py](agent.py) |
 | **Human in the loop** | Any tool that isn't marked read-only pauses the loop until the user approves, edits or rejects it. This rule is read from the server's hints, not hard-coded. Consent is also enforced on the server before the agent can see any data. | [agent.py](agent.py) (`_run`, `decide`), [app.py](app.py) (consent), [static/index.html](static/index.html) (approval card) |
 | **Text2SQL** | The agent writes SQLite against the `spending` view. Queries run on a read-only connection with a 3-second timeout and a row cap, and an SQLite authorizer hides the `items` table. An empty result returns a hint so the agent can fix its query. | [mcp_server/budget_server.py](mcp_server/budget_server.py) (`run_query`, `describe_data`), [db.py](db.py) (schema, `spending` view) |
 | **Named entity matching** | Bank text becomes a clean merchant name, cheapest method first: alias, then Zelle/Venmo person, then fuzzy match (RapidFuzz), then Plaid's own name, then the raw text. User queries are matched to stored names the same way. | [merchants.py](merchants.py), `find_merchant` in [mcp_server/budget_server.py](mcp_server/budget_server.py) |
-| **Offline eval** | _TODO: add the eval script and its results._ | _TODO_ |
 
 ## Other parts
 
@@ -83,7 +82,7 @@ and the database blocks every read of it.
 - [budget.py](budget.py): budgets and monthly summaries, using your share after splits.
 - [sync.py](sync.py): Plaid `/transactions/sync` with a stored cursor.
 - [generate_demo.py](generate_demo.py): builds the deterministic demo data.
-- [app.py](app.py): the FastAPI web app and Plaid Link in Sandbox mode. Real banks are refused.
+- [app.py](app.py): Plaid Link runs in Sandbox mode only (test banks with fake logins), so no real bank data ever reaches the deployed app.
 
 ## Run locally
 
